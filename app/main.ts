@@ -18,10 +18,29 @@ async function main() {
     baseURL: baseURL,
   });
 
+  const tool_read = {
+    type: "function",
+    function: {
+      name: "Read",
+      description: "Read and return the contents of a file",
+      parameters: {
+        type: "object",
+        properties: {
+          file_path: {
+            type: "string",
+            description: "The path to the file to read"
+          }
+        },
+        required: ["file_path"]
+      }
+    }
+  }
+  
   // type MODELS = "moonshotai/kimi-k2.5" | "anthropic/claude-haiku-4.5"
   const response = await client.chat.completions.create({
     model: "moonshotai/kimi-k2.5",
     messages: [{ role: "user", content: prompt }],
+    tools: [tool_read]
   });
 
   if (!response.choices || response.choices.length === 0) {

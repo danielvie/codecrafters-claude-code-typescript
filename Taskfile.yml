@@ -1,0 +1,11 @@
+version: "3"
+
+tasks:
+  default:
+    cmds:
+     - task --list-all
+
+  main:
+    aliases: [m]
+    cmds:
+     - bun run dev {{.CLI_ARGS}}
