@@ -19,7 +19,7 @@ async function main() {
   });
 
   const tool_read = {
-    type: "function",
+    type: "function" as const,
     function: {
       name: "Read",
       description: "Read and return the contents of a file",
