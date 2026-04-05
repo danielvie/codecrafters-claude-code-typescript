@@ -38,7 +38,7 @@ async function main() {
   
   // type MODELS = "moonshotai/kimi-k2.5" | "anthropic/claude-haiku-4.5"
   const response = await client.chat.completions.create({
-    model: "moonshotai/kimi-k2.5",
+    model: "anthropic/claude-haiku-4.5",
     messages: [{ role: "user", content: prompt }],
     tools: [tool_read]
   });
