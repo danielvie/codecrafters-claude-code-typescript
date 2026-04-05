@@ -41,8 +41,6 @@ async function main() {
     ? "moonshotai/kimi-k2.5"
     : "anthropic/claude-haiku-4.5";
   
-  console.log("model in use: ", model_name)
-
   const response = await client.chat.completions.create({
     model: model_name,
     messages: [{ role: "user", content: prompt }],
