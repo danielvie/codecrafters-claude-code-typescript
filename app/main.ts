@@ -18,8 +18,9 @@ async function main() {
     baseURL: baseURL,
   });
 
+  // type MODELS = "moonshotai/kimi-k2.5" | "anthropic/claude-haiku-4.5"
   const response = await client.chat.completions.create({
-    model: "anthropic/claude-haiku-4.5",
+    model: "moonshotai/kimi-k2.5",
     messages: [{ role: "user", content: prompt }],
   });
 
