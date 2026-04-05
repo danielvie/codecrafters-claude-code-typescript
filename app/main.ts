@@ -28,19 +28,25 @@ async function main() {
         properties: {
           file_path: {
             type: "string",
-            description: "The path to the file to read"
-          }
+            description: "The path to the file to read",
+          },
         },
-        required: ["file_path"]
-      }
-    }
-  }
+        required: ["file_path"],
+      },
+    },
+  };
+
+  const isLocal = process.env.is_local === "true";
+  const model_name = isLocal
+    ? "moonshotai/kimi-k2.5"
+    : "anthropic/claude-haiku-4.5";
   
-  // type MODELS = "moonshotai/kimi-k2.5" | "anthropic/claude-haiku-4.5"
+  console.log("model in use: ", model_name)
+
   const response = await client.chat.completions.create({
-    model: "anthropic/claude-haiku-4.5",
+    model: model_name,
     messages: [{ role: "user", content: prompt }],
-    tools: [tool_read]
+    tools: [tool_read],
   });
 
   if (!response.choices || response.choices.length === 0) {

@@ -9,3 +9,10 @@ tasks:
     aliases: [m]
     cmds:
      - bun run dev {{.CLI_ARGS}}
+     
+  submit:
+    aliases: [s]
+    env: 
+      is_local: "false"
+    cmds:
+     - codecrafters submit
