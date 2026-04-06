@@ -75,8 +75,15 @@ async function main() {
     console.log(header("", 30));
   };
 
-  const tool_call = response.choices[0].message.tool_calls![0];
+  // Check if the model made a tool call
+  const tool_calls = response.choices[0].message.tool_calls;
+  if (!tool_calls || tool_calls.length === 0) {
+    // No tool call - print the direct response
+    console.log(response.choices[0].message.content);
+    return;
+  }
 
+  const tool_call = tool_calls[0];
   const function_arguments = JSON.parse(tool_call.function.arguments);
   const file_content = readFileSync(
     function_arguments.file_path,
