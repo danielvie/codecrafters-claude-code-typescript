@@ -52,29 +52,6 @@ async function main() {
     throw new Error("no choices in response");
   }
 
-  // console.log("----------------------------------------")
-  // console.log("response: ", response)
-  // console.log("----------------------------------------")
-  // console.log("response.choices.message: ", response.choices[0].message)
-  // console.log("----------------------------------------")
-  // console.log("response.choices.message.toolcalls.function: ", response.choices[0].message.tool_calls[0].function)
-  // console.log("----------------------------------------")
-
-  function header(label: string, width: number): string {
-    const labelWithSpaces = label.length > 0 ? ` ${label} ` : "==";
-    const padding = width - labelWithSpaces.length;
-    const left = Math.floor(padding / 2);
-    const right = Math.ceil(padding / 2);
-    return "=".repeat(left) + labelWithSpaces + "=".repeat(right);
-  }
-
-  const print = (label: any, value: any) => {
-    console.log("");
-    console.log(header(label, 30));
-    console.log(value);
-    console.log(header("", 30));
-  };
-
   // Check if the model made a tool call
   const tool_calls = response.choices[0].message.tool_calls;
   if (!tool_calls || tool_calls.length === 0) {
@@ -83,6 +60,7 @@ async function main() {
     return;
   }
 
+  // Get values for tool calling
   const tool_call = tool_calls[0];
   const function_arguments = JSON.parse(tool_call.function.arguments);
   const file_content = readFileSync(
