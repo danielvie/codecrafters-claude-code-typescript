@@ -61,40 +61,48 @@ async function main() {
   // console.log("----------------------------------------")
 
   function header(label: string, width: number): string {
-    const labelWithSpaces = (label.length > 0) ? ` ${label} ` : "==";
+    const labelWithSpaces = label.length > 0 ? ` ${label} ` : "==";
     const padding = width - labelWithSpaces.length;
     const left = Math.floor(padding / 2);
     const right = Math.ceil(padding / 2);
     return "=".repeat(left) + labelWithSpaces + "=".repeat(right);
   }
-  
+
   const print = (label: any, value: any) => {
-    console.log("")
+    console.log("");
     console.log(header(label, 30));
     console.log(value);
     console.log(header("", 30));
-  }
-  
+  };
 
   const tool_call = response.choices[0].message.tool_calls![0];
-  // print("tool call", tool_call)
 
-  const function_name = tool_call.function.name;
-  // print("function_name", function_name)
+  const function_arguments = JSON.parse(tool_call.function.arguments);
+  const file_content = readFileSync(
+    function_arguments.file_path,
+    "utf-8",
+  ).trim();
 
-  const function_arguments = JSON.parse(tool_call.function.arguments)
-  // print("function_arguments", function_arguments)
-  
-  const file_content = readFileSync(function_arguments.file_path, "utf-8").trim();
-  // print("content", file_content)
-  
-  console.log(file_content)
-  
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
+  // Send tool result back to model
+  const final_response = await client.chat.completions.create({
+    model: model_name,
+    messages: [
+      { role: "user", content: prompt },
+      response.choices[0].message,
+      {
+        role: "tool",
+        tool_call_id: tool_call.id,
+        content: file_content,
+      },
+    ],
+    tools: [tool_read],
+  });
 
-  // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message.content);
+  if (!final_response.choices || final_response.choices.length === 0) {
+    throw new Error("no choices in final response");
+  }
+
+  console.log(final_response.choices[0].message.content);
 }
 
 main();
