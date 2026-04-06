@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { readFileSync } from "fs";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -40,7 +41,7 @@ async function main() {
   const model_name = isLocal
     ? "moonshotai/kimi-k2.5"
     : "anthropic/claude-haiku-4.5";
-  
+
   const response = await client.chat.completions.create({
     model: model_name,
     messages: [{ role: "user", content: prompt }],
@@ -51,6 +52,44 @@ async function main() {
     throw new Error("no choices in response");
   }
 
+  // console.log("----------------------------------------")
+  // console.log("response: ", response)
+  // console.log("----------------------------------------")
+  // console.log("response.choices.message: ", response.choices[0].message)
+  // console.log("----------------------------------------")
+  // console.log("response.choices.message.toolcalls.function: ", response.choices[0].message.tool_calls[0].function)
+  // console.log("----------------------------------------")
+
+  function header(label: string, width: number): string {
+    const labelWithSpaces = (label.length > 0) ? ` ${label} ` : "==";
+    const padding = width - labelWithSpaces.length;
+    const left = Math.floor(padding / 2);
+    const right = Math.ceil(padding / 2);
+    return "=".repeat(left) + labelWithSpaces + "=".repeat(right);
+  }
+  
+  const print = (label: any, value: any) => {
+    console.log("")
+    console.log(header(label, 30));
+    console.log(value);
+    console.log(header("", 30));
+  }
+  
+
+  const tool_call = response.choices[0].message.tool_calls![0];
+  // print("tool call", tool_call)
+
+  const function_name = tool_call.function.name;
+  // print("function_name", function_name)
+
+  const function_arguments = JSON.parse(tool_call.function.arguments)
+  // print("function_arguments", function_arguments)
+  
+  const file_content = readFileSync(function_arguments.file_path, "utf-8");
+  // print("content", file_content)
+  
+  console.log(file_content)
+  
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
 
