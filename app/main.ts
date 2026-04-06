@@ -85,7 +85,7 @@ async function main() {
   const function_arguments = JSON.parse(tool_call.function.arguments)
   // print("function_arguments", function_arguments)
   
-  const file_content = readFileSync(function_arguments.file_path, "utf-8");
+  const file_content = readFileSync(function_arguments.file_path, "utf-8").trim();
   // print("content", file_content)
   
   console.log(file_content)
