@@ -148,9 +148,9 @@ async function main() {
 
     // call tools
     tool_calls.forEach((tool_call) => {
-      console.log("------------ tool call -------------");
-      console.log(tool_call);
-      console.log("------------------------------------");
+      // console.log("------------ tool call -------------");
+      // console.log(tool_call);
+      // console.log("------------------------------------");
 
       let tool_result = "";
       switch ((tool_call as any).function.name) {
