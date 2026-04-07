@@ -48,18 +48,17 @@ async function main() {
         properties: {
           file_path: {
             type: "string",
-            description: "The path of the file to write to"
+            description: "The path of the file to write to",
           },
           content: {
             type: "string",
-            description: "The content to write to the file"
-          }
-        }
-      }
-    }
-  }
-  
-  
+            description: "The content to write to the file",
+          },
+        },
+      },
+    },
+  };
+
   const isLocal = process.env.is_local === "true";
   const model_name = isLocal
     ? "moonshotai/kimi-k2.5"
