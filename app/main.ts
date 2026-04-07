@@ -42,9 +42,34 @@ async function main() {
     ? "moonshotai/kimi-k2.5"
     : "anthropic/claude-haiku-4.5";
 
+  // Initialize messages array
+  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+    { role: "user", content: prompt },
+  ];
+
+  // START OF THE LOOP
+  
+  // messages = [{ role: "user", content: prompt }]
+  
+  // loop:
+  //     response = call_api(messages)
+  //     append response message to messages
+  // 
+  //     if response has no tool_calls:
+  //         print response.content
+  //         exit
+  // 
+  //     for each tool_call in response.tool_calls:
+  //         result = execute_tool(tool_call)
+  //         append {
+  //             role: "tool",
+  //             tool_call_id: tool_call.id,
+  //             content: result
+  //         } to messages
+  
   const response = await client.chat.completions.create({
     model: model_name,
-    messages: [{ role: "user", content: prompt }],
+    messages: messages,
     tools: [tool_read],
   });
 
@@ -62,24 +87,28 @@ async function main() {
 
   // Get values for tool calling
   const tool_call = tool_calls[0];
-  const function_arguments = JSON.parse(tool_call.function.arguments);
+  const function_arguments = JSON.parse((tool_call as any).function.arguments);
   const file_content = readFileSync(
     function_arguments.file_path,
     "utf-8",
   ).trim();
 
   // Send tool result back to model
+  
+  
+  // append message to messages
+  messages.push(
+    response.choices[0].message,
+    {
+      role: "tool",
+      tool_call_id: tool_call.id,
+      content: file_content,
+    }
+  )
+  
   const final_response = await client.chat.completions.create({
     model: model_name,
-    messages: [
-      { role: "user", content: prompt },
-      response.choices[0].message,
-      {
-        role: "tool",
-        tool_call_id: tool_call.id,
-        content: file_content,
-      },
-    ],
+    messages: messages,
     tools: [tool_read],
   });
 
