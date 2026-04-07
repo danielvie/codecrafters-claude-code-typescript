@@ -67,66 +67,68 @@ async function main() {
   //             content: result
   //         } to messages
   
-  // call api
-  const response = await client.chat.completions.create({
-    model: model_name,
-    messages: messages,
-    tools: [tool_read],
-  });
-
-  // append reponse message to messages
-  messages.push(response.choices[0].message)
+  while (true) {
+    // call api
+    const response = await client.chat.completions.create({
+      model: model_name,
+      messages: messages,
+      tools: [tool_read],
+    });
   
-  // check if there is a choi
-  if (!response.choices || response.choices.length === 0) {
-    throw new Error("no choices in response");
-  }
-
-  // Check if the model made a tool call
-  const tool_calls = response.choices[0].message.tool_calls;
-  if (!tool_calls || tool_calls.length === 0) {
-    // No tool call - print the direct response
-    console.log(response.choices[0].message.content);
-    return;
-  }
-
-  // call tools
-  tool_calls.forEach(tc => {
-    // get values for tool calling
-    const function_arguments = JSON.parse((tc as any).function.arguments);
+    // append reponse message to messages
+    messages.push(response.choices[0].message)
     
-    // console.log("-------- function ---------")
-    // console.log(function_arguments)
-    // console.log("---------------------------")
-    
-    // get result of tool call
-    const file_content = readFileSync(
-      function_arguments.file_path,
-      "utf-8",
-    ).trim();
-    
-    // append result to messages
-    messages.push(
-        {
-          role: "tool",
-          tool_call_id: tc.id,
-          content: file_content,
-        }
-      )  
-  })
-
-  // Send tool result back to model
-  const final_response = await client.chat.completions.create({
-    model: model_name,
-    messages: messages,
-    tools: [tool_read],
-  });
-
-  if (!final_response.choices || final_response.choices.length === 0) {
-    throw new Error("no choices in final response");
+    // check if there is a choi
+    if (!response.choices || response.choices.length === 0) {
+      throw new Error("no choices in response");
+    }
+  
+    // Check if the model made a tool call
+    const tool_calls = response.choices[0].message.tool_calls;
+    if (!tool_calls || tool_calls.length === 0) {
+      // No tool call - print the direct response
+      console.log(response.choices[0].message.content);
+      return;
+    }
+  
+    // call tools
+    tool_calls.forEach(tc => {
+      // get values for tool calling
+      const function_arguments = JSON.parse((tc as any).function.arguments);
+      
+      // console.log("-------- function ---------")
+      // console.log(function_arguments)
+      // console.log("---------------------------")
+      
+      // get result of tool call
+      const file_content = readFileSync(
+        function_arguments.file_path,
+        "utf-8",
+      ).trim();
+      
+      // append result to messages
+      messages.push(
+          {
+            role: "tool",
+            tool_call_id: tc.id,
+            content: file_content,
+          }
+        )  
+    })
+  
+    // Send tool result back to model
+    const final_response = await client.chat.completions.create({
+      model: model_name,
+      messages: messages,
+      tools: [tool_read],
+    });
+  
+    if (!final_response.choices || final_response.choices.length === 0) {
+      throw new Error("no choices in final response");
+    }
+  
+    console.log(final_response.choices[0].message.content);
   }
-
-  console.log(final_response.choices[0].message.content);
 }
 
 main();
