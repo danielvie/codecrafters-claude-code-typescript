@@ -67,12 +67,17 @@ async function main() {
   //             content: result
   //         } to messages
   
+  // call api
   const response = await client.chat.completions.create({
     model: model_name,
     messages: messages,
     tools: [tool_read],
   });
 
+  // append reponse message to messages
+  messages.push(response.choices[0].message)
+  
+  // check if there is a choi
   if (!response.choices || response.choices.length === 0) {
     throw new Error("no choices in response");
   }
@@ -85,27 +90,32 @@ async function main() {
     return;
   }
 
-  // Get values for tool calling
-  const tool_call = tool_calls[0];
-  const function_arguments = JSON.parse((tool_call as any).function.arguments);
-  const file_content = readFileSync(
-    function_arguments.file_path,
-    "utf-8",
-  ).trim();
+  // call tools
+  tool_calls.forEach(tc => {
+    // get values for tool calling
+    const function_arguments = JSON.parse((tc as any).function.arguments);
+    
+    console.log("-------- function ---------")
+    console.log(function_arguments)
+    console.log("---------------------------")
+    
+    // get result of tool call
+    const file_content = readFileSync(
+      function_arguments.file_path,
+      "utf-8",
+    ).trim();
+    
+    // append result to messages
+    messages.push(
+        {
+          role: "tool",
+          tool_call_id: tc.id,
+          content: file_content,
+        }
+      )  
+  })
 
   // Send tool result back to model
-  
-  
-  // append message to messages
-  messages.push(
-    response.choices[0].message,
-    {
-      role: "tool",
-      tool_call_id: tool_call.id,
-      content: file_content,
-    }
-  )
-  
   const final_response = await client.chat.completions.create({
     model: model_name,
     messages: messages,
