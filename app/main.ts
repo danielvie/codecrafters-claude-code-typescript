@@ -37,6 +37,29 @@ async function main() {
     },
   };
 
+  const tool_write = {
+    type: "function" as const,
+    function: {
+      name: "Write",
+      description: "Write content to a file",
+      parameters: {
+        type: "object",
+        required: ["file_path", "content"],
+        properties: {
+          file_path: {
+            type: "string",
+            description: "The path of the file to write to"
+          },
+          content: {
+            type: "string",
+            description: "The content to write to the file"
+          }
+        }
+      }
+    }
+  }
+  
+  
   const isLocal = process.env.is_local === "true";
   const model_name = isLocal
     ? "moonshotai/kimi-k2.5"
@@ -53,7 +76,7 @@ async function main() {
     const response = await client.chat.completions.create({
       model: model_name,
       messages: messages,
-      tools: [tool_read],
+      tools: [tool_read, tool_write],
     });
 
     // append reponse message to messages
