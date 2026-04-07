@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { readFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -29,7 +29,8 @@ async function main() {
         properties: {
           file_path: {
             type: "string",
-            description: "The path to the file to read",
+            description:
+              "The path to the file to read. Use relative paths like './README.md' or 'README.md' without extra spaces",
           },
         },
         required: ["file_path"],
@@ -69,8 +70,59 @@ async function main() {
     { role: "user", content: prompt },
   ];
 
+  const tool_read_fun = (
+    tool_call: OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
+  ): string => {
+    // get values for tool calling
+    const function_arguments = JSON.parse(
+      (tool_call as any).function.arguments,
+    );
+
+    // sanitize file path by removing spaces
+    const file_path = (function_arguments.file_path as string).replace(
+      /\s/g,
+      "",
+    );
+
+    // get result of tool call
+    let file_content: string;
+    try {
+      file_content = readFileSync(file_path, "utf-8").trim();
+    } catch (error) {
+      console.error(
+        `Read tool failed. Arguments: ${JSON.stringify(tool_call)}, Sanitized path: "${file_path}"`,
+      );
+      throw error;
+    }
+
+    return file_content;
+  };
+
+  const tool_write_fun = (
+    tool_call: OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
+  ): string => {
+    // get values for tool calling
+    const function_arguments = JSON.parse(
+      (tool_call as any).function.arguments,
+    );
+
+    // sanitize file path by removing spaces
+    const file_path = (function_arguments.file_path as string).replace(
+      /\s/g,
+      "",
+    );
+
+    const content = function_arguments.content as string;
+
+    // write file (creates if doesn't exist, overwrites if exists)
+    writeFileSync(file_path, content, "utf-8");
+
+    return `Successfully wrote to ${file_path}`;
+  };
+
   // START OF THE LOOP
-  while (true) {
+  const MAX_CALLS = 4;
+  for (let ncall = 0; ncall < MAX_CALLS; ++ncall) {
     // call api
     const response = await client.chat.completions.create({
       model: model_name,
@@ -95,21 +147,26 @@ async function main() {
     }
 
     // call tools
-    tool_calls.forEach((tc) => {
-      // get values for tool calling
-      const function_arguments = JSON.parse((tc as any).function.arguments);
+    tool_calls.forEach((tool_call) => {
+      console.log("------------ tool call -------------");
+      console.log(tool_call);
+      console.log("------------------------------------");
 
-      // get result of tool call
-      const file_content = readFileSync(
-        function_arguments.file_path,
-        "utf-8",
-      ).trim();
+      let tool_result = "";
+      switch ((tool_call as any).function.name) {
+        case "Read":
+          tool_result = tool_read_fun(tool_call);
+          break;
+        case "Write":
+          tool_result = tool_write_fun(tool_call);
+          break;
+      }
 
       // append result to messages
       messages.push({
         role: "tool",
-        tool_call_id: tc.id,
-        content: file_content,
+        tool_call_id: tool_call.id,
+        content: tool_result,
       });
     });
 
