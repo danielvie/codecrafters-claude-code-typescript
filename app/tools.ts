@@ -1,4 +1,5 @@
 import type OpenAI from "openai";
+import { readFileSync, writeFileSync } from "fs";
 
 // TOOLS ANOUNCEMENTS
 export const tool_read = {

@@ -1,5 +1,4 @@
 import OpenAI from "openai";
-import { readFileSync, writeFileSync } from "fs";
 import { tool_read, tool_read_action, tool_write, tool_write_action } from "./tools";
 
 async function main() {
