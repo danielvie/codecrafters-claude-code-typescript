@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { tool_read, tool_read_action, tool_write, tool_write_action } from "./tools";
+import { tool_bash, tool_bash_action, tool_read, tool_read_action, tool_write, tool_write_action } from "./tools";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -36,7 +36,7 @@ async function main() {
     const response = await client.chat.completions.create({
       model: model_name,
       messages: messages,
-      tools: [tool_read, tool_write],
+      tools: [tool_read, tool_write, tool_bash],
     });
 
     // append reponse message to messages
@@ -68,6 +68,9 @@ async function main() {
           break;
         case "Write":
           tool_result = tool_write_action(tool_call);
+          break;
+        case "Bash":
+          tool_result = tool_bash_action(tool_call);
           break;
       }
 

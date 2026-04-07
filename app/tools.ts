@@ -1,5 +1,7 @@
 import type OpenAI from "openai";
 import { readFileSync, writeFileSync } from "fs";
+import { execSync } from "child_process";
+import { platform } from "os";
 
 // TOOLS ANOUNCEMENTS
 export const tool_read = {
@@ -13,14 +15,13 @@ export const tool_read = {
         file_path: {
           type: "string",
           description:
-          "The path to the file to read. Use relative paths like './README.md' or 'README.md' without extra spaces",
+            "The path to the file to read. Use relative paths like './README.md' or 'README.md' without extra spaces",
         },
       },
       required: ["file_path"],
     },
   },
 };
-
 export const tool_write = {
   type: "function" as const,
   function: {
@@ -28,7 +29,6 @@ export const tool_write = {
     description: "Write content to a file",
     parameters: {
       type: "object",
-      required: ["file_path", "content"],
       properties: {
         file_path: {
           type: "string",
@@ -39,25 +39,37 @@ export const tool_write = {
           description: "The content to write to the file",
         },
       },
+      required: ["file_path", "content"],
     },
   },
 };
-
+export const tool_bash = {
+  type: "function" as const,
+  function: {
+    name: "Bash",
+    description: "Execute a shell command",
+    parameters: {
+      type: "object",
+      properties: {
+        command: {
+          type: "string",
+          description: "The command to execute",
+        },
+      },
+      required: ["command"],
+    },
+  },
+};
 
 // TOOLS ACTIONS
 export const tool_read_action = (
   tool_call: OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
 ): string => {
   // get values for tool calling
-  const function_arguments = JSON.parse(
-    (tool_call as any).function.arguments,
-  );
+  const function_arguments = JSON.parse((tool_call as any).function.arguments);
 
   // sanitize file path by removing spaces
-  const file_path = (function_arguments.file_path as string).replace(
-    /\s/g,
-    "",
-  );
+  const file_path = (function_arguments.file_path as string).replace(/\s/g, "");
 
   // get result of tool call
   let file_content: string;
@@ -72,25 +84,42 @@ export const tool_read_action = (
 
   return file_content;
 };
-
 export const tool_write_action = (
-    tool_call: OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
-  ): string => {
-    // get values for tool calling
-    const function_arguments = JSON.parse(
-      (tool_call as any).function.arguments,
+  tool_call: OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
+): string => {
+  // get values for tool calling
+  const function_arguments = JSON.parse((tool_call as any).function.arguments);
+
+  // sanitize file path by removing spaces
+  const file_path = (function_arguments.file_path as string).replace(/\s/g, "");
+
+  const content = function_arguments.content as string;
+
+  // write file (creates if doesn't exist, overwrites if exists)
+  writeFileSync(file_path, content, "utf-8");
+
+  return `Successfully wrote to ${file_path}`;
+};
+
+export const tool_bash_action = (
+  tool_call: OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
+): string => {
+  // get values for tool calling
+  const function_arguments = JSON.parse((tool_call as any).function.arguments);
+
+  // get command
+  const command = function_arguments.command as string;
+
+  // execute command on bash (use PowerShell on Windows, default on others)
+  const shell = platform() === "win32" ? "powershell" : undefined;
+  try {
+    return execSync(command, { encoding: "utf-8", shell }).trim();
+  } catch (error: any) {
+    return (
+      error.stderr?.toString() ||
+      error.stdout?.toString() ||
+      error.message ||
+      "Command failed"
     );
-
-    // sanitize file path by removing spaces
-    const file_path = (function_arguments.file_path as string).replace(
-      /\s/g,
-      "",
-    );
-
-    const content = function_arguments.content as string;
-
-    // write file (creates if doesn't exist, overwrites if exists)
-    writeFileSync(file_path, content, "utf-8");
-
-    return `Successfully wrote to ${file_path}`;
-  };
+  }
+};
