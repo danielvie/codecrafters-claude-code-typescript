@@ -48,25 +48,6 @@ async function main() {
   ];
 
   // START OF THE LOOP
-
-  // messages = [{ role: "user", content: prompt }]
-
-  // loop:
-  //     response = call_api(messages)
-  //     append response message to messages
-  //
-  //     if response has no tool_calls:
-  //         print response.content
-  //         exit
-  //
-  //     for each tool_call in response.tool_calls:
-  //         result = execute_tool(tool_call)
-  //         append {
-  //             role: "tool",
-  //             tool_call_id: tool_call.id,
-  //             content: result
-  //         } to messages
-
   while (true) {
     // call api
     const response = await client.chat.completions.create({
@@ -95,10 +76,6 @@ async function main() {
     tool_calls.forEach((tc) => {
       // get values for tool calling
       const function_arguments = JSON.parse((tc as any).function.arguments);
-
-      // console.log("-------- function ---------")
-      // console.log(function_arguments)
-      // console.log("---------------------------")
 
       // get result of tool call
       const file_content = readFileSync(
