@@ -12,6 +12,13 @@ tasks:
     cmds:
      - bun run dev {{.CLI_ARGS}}
      
+  main_haiku:
+    aliases: [mm]
+    env: 
+      is_local: "true"
+    cmds:
+     - bun run dev {{.CLI_ARGS}}
+     
   submit:
     aliases: [s]
     env: 
