@@ -47,7 +47,8 @@ export const tool_bash = {
   type: "function" as const,
   function: {
     name: "Bash",
-    description: "Execute a shell command",
+    description:
+      "Execute a shell command. Be careful with destructive operations like deleting files - verify the correct target filename before executing. Use 'ls -la' to see file details.",
     parameters: {
       type: "object",
       properties: {
