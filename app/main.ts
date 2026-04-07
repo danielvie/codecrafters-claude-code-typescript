@@ -95,9 +95,9 @@ async function main() {
     // get values for tool calling
     const function_arguments = JSON.parse((tc as any).function.arguments);
     
-    console.log("-------- function ---------")
-    console.log(function_arguments)
-    console.log("---------------------------")
+    // console.log("-------- function ---------")
+    // console.log(function_arguments)
+    // console.log("---------------------------")
     
     // get result of tool call
     const file_content = readFileSync(
